@@ -1,7 +1,22 @@
-// parseResumeBuffer(buffer, mimetype)
-// Accepts a Buffer and MIME type ("application/pdf" or
-// "application/vnd.openxmlformats-officedocument.wordprocessingml.document").
-// Uses pdf-parse for PDFs or mammoth for DOCX to extract plain text.
-// Returns the extracted text string.
+const fs = require("fs");
+const pdfParse = require("pdf-parse");
+const mammoth = require("mammoth");
 
-module.exports = { parseResumeBuffer };
+async function extractResumeText(filePath, mimetype) {
+  if (mimetype === "application/pdf") {
+    const buffer = fs.readFileSync(filePath);
+    const data = await pdfParse(buffer);
+    return data.text;
+  }
+
+  if (
+    mimetype === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  ) {
+    const result = await mammoth.extractRawText({ path: filePath });
+    return result.value;
+  }
+
+  throw new Error(`Unsupported mimetype: ${mimetype}`);
+}
+
+module.exports = { extractResumeText };
