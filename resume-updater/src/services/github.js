@@ -44,4 +44,4 @@ async function fetchRepoInfo(repoUrl) {
 // Fetches the language breakdown for a specific repo.
 // Returns an object like { JavaScript: 12345, Python: 6789 }.
 
-module.exports = { fetchRepoInfo, fetchUserRepos, fetchRepoReadme, fetchRepoLanguages };
+module.exports = { fetchRepoInfo };
