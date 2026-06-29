@@ -1,13 +1,13 @@
 const OpenAI = require("openai");
 
 const client = new OpenAI({
-  apiKey: process.env.XAI_API_KEY,
-  baseURL: "https://api.x.ai/v1",
+  apiKey: process.env.GROK_API_KEY,
+  baseURL: "https://api.groq.com/openai/v1",
 });
 
 async function generateContent(prompt) {
   const completion = await client.chat.completions.create({
-    model: "grok-4.3",
+    model: "llama-3.3-70b-versatile",
     messages: [{ role: "user", content: prompt }],
   });
   return completion.choices[0].message.content;
@@ -43,21 +43,4 @@ Do not wrap in markdown code blocks.`;
   }
 }
 
-async function mergeIntoResume(resumeText, bullets) {
-  const prompt = `Here is a resume (plain text) and new project bullet points to add.
-Insert these bullets as a new project entry in the Projects section
-(or create one if it doesn't exist), matching the formatting style,
-verb tense, and bullet length of the existing resume.
-Resume: ${resumeText}
-New bullets: ${JSON.stringify(bullets)}
-Return only the full updated resume as plain text, nothing else.
-Do not wrap in markdown code blocks.`;
-
-  try {
-    return await generateContent(prompt);
-  } catch (err) {
-    throw new Error(`mergeIntoResume failed: ${err.message}`);
-  }
-}
-
-module.exports = { generateBullets, mergeIntoResume };
+module.exports = { generateBullets };

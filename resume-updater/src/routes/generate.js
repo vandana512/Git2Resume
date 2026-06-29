@@ -3,12 +3,10 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
-const crypto = require("crypto");
 
 const { fetchRepoInfo } = require("../services/github");
 const { extractResumeText } = require("../services/resumeParser");
-const { generateBullets, mergeIntoResume } = require("../services/gemini");
-const { generatePDF } = require("../services/pdfGenerator");
+const { generateBullets } = require("../services/llm");
 
 const upload = multer({ storage: multer.memoryStorage() });
 const router = express.Router();
@@ -57,26 +55,7 @@ router.post("/generate-resume", upload.single("resume"), async (req, res) => {
       return res.status(500).json({ error: `Failed to generate bullets: ${err.message}` });
     }
 
-    let mergedResume;
-    try {
-      mergedResume = await mergeIntoResume(resumeText, bullets);
-    } catch (err) {
-      return res.status(500).json({ error: `Failed to merge resume: ${err.message}` });
-    }
-
-    let pdfBuffer;
-    try {
-      pdfBuffer = await generatePDF(mergedResume);
-    } catch (err) {
-      return res.status(500).json({ error: `Failed to generate PDF: ${err.message}` });
-    }
-
-    res.set({
-      "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="tailored-resume.pdf"`,
-      "Content-Length": pdfBuffer.length,
-    });
-    res.send(pdfBuffer);
+    res.json({ bullets, resumeText });
   } catch (err) {
     res.status(500).json({ error: `Unexpected error: ${err.message}` });
   }
