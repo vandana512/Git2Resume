@@ -1,15 +1,27 @@
-const { GoogleGenerativeAI } = require("@google/generative-ai");
+const OpenAI = require("openai");
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+const client = new OpenAI({
+  apiKey: process.env.XAI_API_KEY,
+  baseURL: "https://api.x.ai/v1",
+});
 
 async function generateContent(prompt) {
-  const result = await model.generateContent(prompt);
-  return result.response.text();
+  const completion = await client.chat.completions.create({
+    model: "grok-4.3",
+    messages: [{ role: "user", content: prompt }],
+  });
+  return completion.choices[0].message.content;
 }
 
 function stripCodeFences(text) {
   return text.replace(/```(?:json)?\s*([\s\S]*?)```/g, "$1").trim();
+}
+
+function extractJsonArray(text) {
+  const cleaned = stripCodeFences(text);
+  const match = cleaned.match(/\[[\s\S]*\]/);
+  if (!match) throw new Error("No JSON array found in response");
+  return JSON.parse(match[0]);
 }
 
 async function generateBullets(readme, packageJson) {
@@ -23,8 +35,7 @@ Do not wrap in markdown code blocks.`;
 
   try {
     const raw = await generateContent(prompt);
-    const clean = stripCodeFences(raw);
-    const parsed = JSON.parse(clean);
+    const parsed = extractJsonArray(raw);
     if (!Array.isArray(parsed)) throw new Error("Response was not a JSON array");
     return parsed;
   } catch (err) {
